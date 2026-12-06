@@ -207,7 +207,7 @@ suite('Dependency security baselines', () => {
       {
         label: 'marked',
         actual: packageJson.dependencies?.marked,
-        expected: '^18.2.0',
+        expected: '^18.2.1',
         message: 'must stay aligned with the consolidated Dependabot update'
       },
       {
@@ -225,7 +225,7 @@ suite('Dependency security baselines', () => {
       {
         label: '@types/node',
         actual: packageJson.devDependencies?.['@types/node'],
-        expected: '^26.6.6',
+        expected: '^26.6.11',
         message: 'must stay aligned with the consolidated Dependabot update'
       },
       {
@@ -237,13 +237,13 @@ suite('Dependency security baselines', () => {
       {
         label: '@typescript-eslint/eslint-plugin',
         actual: packageJson.devDependencies?.['@typescript-eslint/eslint-plugin'],
-        expected: '8.72.2',
+        expected: '8.74.0',
         message: 'must stay aligned with the consolidated Dependabot update'
       },
       {
         label: '@typescript-eslint/parser',
         actual: packageJson.devDependencies?.['@typescript-eslint/parser'],
-        expected: '8.72.2',
+        expected: '8.74.0',
         message: 'must stay aligned with the consolidated Dependabot update'
       },
       {
@@ -261,7 +261,7 @@ suite('Dependency security baselines', () => {
       {
         label: 'webpack',
         actual: packageJson.devDependencies?.webpack,
-        expected: '^5.112.2',
+        expected: '^5.113.0',
         message: 'must stay aligned with the consolidated Dependabot update'
       },
       {
@@ -285,13 +285,31 @@ suite('Dependency security baselines', () => {
       {
         label: 'glob override',
         actual: packageJson.overrides?.glob,
-        expected: '14.0.4',
+        expected: '14.0.6',
         message: 'must stay on the audited non-vulnerable release'
       },
       {
         label: 'minimatch override',
         actual: packageJson.overrides?.minimatch,
-        expected: '11.0.5',
+        expected: '11.0.10',
+        message: 'must stay on the audited non-vulnerable release'
+      },
+      {
+        label: 'cross-spawn override',
+        actual: packageJson.overrides?.['cross-spawn'],
+        expected: '7.1.1',
+        message: 'must stay on the audited non-vulnerable release'
+      },
+      {
+        label: 'ws override',
+        actual: packageJson.overrides?.ws,
+        expected: '8.23.0',
+        message: 'must stay on the audited non-vulnerable release'
+      },
+      {
+        label: 'terser override',
+        actual: packageJson.overrides?.terser,
+        expected: '5.51.3',
         message: 'must stay on the audited non-vulnerable release'
       },
       {
@@ -575,7 +593,7 @@ suite('Dependency security baselines', () => {
       {
         label: 'installed marked',
         actual: packageLockJson.packages?.['node_modules/marked']?.version,
-        expected: '18.2.0',
+        expected: '18.2.1',
         message: 'must stay aligned with the consolidated Dependabot update'
       },
       {
@@ -599,7 +617,7 @@ suite('Dependency security baselines', () => {
       {
         label: 'installed @types/node',
         actual: packageLockJson.packages?.['node_modules/@types/node']?.version,
-        expected: '26.6.6',
+        expected: '26.6.11',
         message: 'must stay aligned with the consolidated Dependabot update'
       },
       {
@@ -611,13 +629,13 @@ suite('Dependency security baselines', () => {
       {
         label: 'installed @typescript-eslint/eslint-plugin',
         actual: packageLockJson.packages?.['node_modules/@typescript-eslint/eslint-plugin']?.version,
-        expected: '8.72.2',
+        expected: '8.74.0',
         message: 'must stay aligned with the consolidated Dependabot update'
       },
       {
         label: 'installed @typescript-eslint/parser',
         actual: packageLockJson.packages?.['node_modules/@typescript-eslint/parser']?.version,
-        expected: '8.72.2',
+        expected: '8.74.0',
         message: 'must stay aligned with the consolidated Dependabot update'
       },
       {
@@ -635,7 +653,7 @@ suite('Dependency security baselines', () => {
       {
         label: 'installed webpack',
         actual: packageLockJson.packages?.['node_modules/webpack']?.version,
-        expected: '5.112.2',
+        expected: '5.113.0',
         message: 'must stay aligned with the consolidated Dependabot update'
       },
       {
@@ -661,13 +679,13 @@ suite('Dependency security baselines', () => {
         actual:
           packageLockJson.packages?.['node_modules/mocha/node_modules/glob']?.version ??
           packageLockJson.packages?.['node_modules/glob']?.version,
-        expected: '14.0.4',
+        expected: '14.0.6',
         message: 'must stay on the audited non-vulnerable release'
       },
       {
         label: 'installed minimatch',
         actual: packageLockJson.packages?.['node_modules/minimatch']?.version,
-        expected: '11.0.5',
+        expected: '11.0.10',
         message: 'must stay on the audited non-vulnerable release'
       },
       {
