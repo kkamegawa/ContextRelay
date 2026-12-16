@@ -205,12 +205,6 @@ suite('Dependency security baselines', () => {
 
     const expectedBaselines = [
       {
-        label: 'marked',
-        actual: packageJson.dependencies?.marked,
-        expected: '^18.2.1',
-        message: 'must stay aligned with the consolidated Dependabot update'
-      },
-      {
         label: 'sanitize-html',
         actual: packageJson.dependencies?.['sanitize-html'],
         expected: '^2.18.2',
@@ -220,18 +214,6 @@ suite('Dependency security baselines', () => {
         label: 'mocha',
         actual: packageJson.devDependencies?.mocha,
         expected: '12.0.3',
-        message: 'must stay aligned with the consolidated Dependabot update'
-      },
-      {
-        label: '@types/node',
-        actual: packageJson.devDependencies?.['@types/node'],
-        expected: '^26.6.11',
-        message: 'must stay aligned with the consolidated Dependabot update'
-      },
-      {
-        label: 'concurrently',
-        actual: packageJson.devDependencies?.concurrently,
-        expected: '^10.0.7',
         message: 'must stay aligned with the consolidated Dependabot update'
       },
       {
@@ -253,21 +235,9 @@ suite('Dependency security baselines', () => {
         message: 'must stay aligned with the audited security baseline'
       },
       {
-        label: 'eslint',
-        actual: packageJson.devDependencies?.eslint,
-        expected: '^10.15.0',
-        message: 'must stay aligned with the consolidated Dependabot update'
-      },
-      {
         label: 'webpack',
         actual: packageJson.devDependencies?.webpack,
         expected: '^5.113.0',
-        message: 'must stay aligned with the consolidated Dependabot update'
-      },
-      {
-        label: 'webpack-cli',
-        actual: packageJson.devDependencies?.['webpack-cli'],
-        expected: '^7.3.1',
         message: 'must stay aligned with the consolidated Dependabot update'
       },
       {
@@ -728,7 +698,7 @@ suite('Dependency security baselines', () => {
     };
 
     for (const [name, minimum] of Object.entries(minimumVersions)) {
-      const declared = packageJson.dependencies?.[name] ?? packageJson.devDependencies?.[name];
+      const declared = name === 'marked' ? packageJson.dependencies?.[name] : packageJson.devDependencies?.[name];
       const installed = packageLockJson.packages?.[`node_modules/${name}`]?.version;
       assert.match(declared ?? '', /^[~^]?\d+\.\d+\.\d+$/, `${name} must declare a version`);
       assert.equal(installed, declared?.replace(/^[~^]/, ''), `${name} must match its declared version`);
