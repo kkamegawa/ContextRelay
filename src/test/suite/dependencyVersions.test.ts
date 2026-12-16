@@ -591,12 +591,6 @@ suite('Dependency security baselines', () => {
 
     const expectedLockfileVersions = [
       {
-        label: 'installed marked',
-        actual: packageLockJson.packages?.['node_modules/marked']?.version,
-        expected: '18.2.1',
-        message: 'must stay aligned with the consolidated Dependabot update'
-      },
-      {
         label: 'installed sanitize-html',
         actual: packageLockJson.packages?.['node_modules/sanitize-html']?.version,
         expected: '2.18.2',
@@ -613,18 +607,6 @@ suite('Dependency security baselines', () => {
         actual: packageLockJson.packages?.['node_modules/@types/vscode']?.version,
         expected: '1.146.0',
         message: 'must stay aligned with the reviewed development baseline'
-      },
-      {
-        label: 'installed @types/node',
-        actual: packageLockJson.packages?.['node_modules/@types/node']?.version,
-        expected: '26.6.11',
-        message: 'must stay aligned with the consolidated Dependabot update'
-      },
-      {
-        label: 'installed concurrently',
-        actual: packageLockJson.packages?.['node_modules/concurrently']?.version,
-        expected: '10.0.7',
-        message: 'must stay aligned with the consolidated Dependabot update'
       },
       {
         label: 'installed @typescript-eslint/eslint-plugin',
@@ -645,21 +627,9 @@ suite('Dependency security baselines', () => {
         message: 'must stay aligned with the audited security baseline'
       },
       {
-        label: 'installed eslint',
-        actual: packageLockJson.packages?.['node_modules/eslint']?.version,
-        expected: '10.15.0',
-        message: 'must stay aligned with the consolidated Dependabot update'
-      },
-      {
         label: 'installed webpack',
         actual: packageLockJson.packages?.['node_modules/webpack']?.version,
         expected: '5.113.0',
-        message: 'must stay aligned with the consolidated Dependabot update'
-      },
-      {
-        label: 'installed webpack-cli',
-        actual: packageLockJson.packages?.['node_modules/webpack-cli']?.version,
-        expected: '7.3.1',
         message: 'must stay aligned with the consolidated Dependabot update'
       },
       {
@@ -744,6 +714,32 @@ suite('Dependency security baselines', () => {
       undefined,
       `installed js-yaml must not be deprecated (found: ${packageLockJson.packages?.['node_modules/js-yaml']?.deprecated ?? 'not deprecated'})`
     );
+  });
+
+  test('keeps updated direct dependencies aligned with their declared versions', () => {
+    const packageJson = readRepoJson<PackageJson>('package.json');
+    const packageLockJson = readRepoJson<PackageLockJson>('package-lock.json');
+    const minimumVersions: Record<string, string> = {
+      marked: '18.2.1',
+      '@types/node': '26.6.11',
+      concurrently: '10.0.7',
+      eslint: '10.15.0',
+      'webpack-cli': '7.3.1'
+    };
+
+    for (const [name, minimum] of Object.entries(minimumVersions)) {
+      const declared = packageJson.dependencies?.[name] ?? packageJson.devDependencies?.[name];
+      const installed = packageLockJson.packages?.[`node_modules/${name}`]?.version;
+      assert.match(declared ?? '', /^[~^]?\d+\.\d+\.\d+$/, `${name} must declare a version`);
+      assert.equal(installed, declared?.replace(/^[~^]/, ''), `${name} must match its declared version`);
+      assert.ok(compareVersions(installed, minimum) >= 0, `${name} must stay at or above ${minimum}`);
+    }
+  });
+
+  test('keeps semver on a patched release', () => {
+    const packageLockJson = readRepoJson<PackageLockJson>('package-lock.json');
+    const installed = packageLockJson.packages?.['node_modules/semver']?.version;
+    assert.ok(compareVersions(installed, '7.8.6') >= 0, 'semver must stay on the patched release or newer');
   });
 
   test('does not install known deprecated transitive packages', () => {
