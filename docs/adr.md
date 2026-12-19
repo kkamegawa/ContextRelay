@@ -106,3 +106,9 @@
 - Build prerequisite: Raise happy-dom to 21.0.4, serialize-javascript to 7.1.3 and fast-uri to 3.1.9 because the mandatory audit blocked the feature build. All three releases were public for more than 24 hours when selected. Update the version-floor regressions; no new runtime dependency is introduced. happy-dom is a development-only major upgrade, validated by the full DOM/test suite.
 - Reason: The approved feature keeps product interaction inside ContextRelay and makes owner-controlled access explicit; dependency updates satisfy the repository's zero-vulnerability build rule.
 - Approval: User approval in this conversation on 2026-10-24; dependency repair is the required build validation prerequisite.
+
+## 2026-12-19 - Align the VS Code runtime floor and development typings at 1.146
+
+- Decision: Require VS Code 1.146 or later and keep `@types/vscode` on the 1.146 API surface. See [ADR 0002](adr/0002-vscode-runtime-floor.md).
+- Reason: VSCE rejects development typings newer than the declared engine floor. The release package must use a consistent compatibility baseline.
+- Compatibility: VS Code 1.140 through 1.145 are no longer supported.
