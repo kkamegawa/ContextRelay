@@ -380,8 +380,8 @@ suite('Dependency security baselines', () => {
 
     assert.ok(vscodeTypesVersion, '@types/vscode must be declared in devDependencies');
     assert.ok(vscodeEngineVersion, 'engines.vscode must be declared');
-    assert.equal(vscodeTypesVersion, '~1.140.0', '@types/vscode must stay within the supported 1.140 API surface');
-    assert.equal(vscodeEngineVersion, '^1.140.0', 'engines.vscode must keep the supported 1.140 runtime floor');
+    assert.equal(vscodeTypesVersion, '~1.146.0', '@types/vscode must stay within the supported 1.146 API surface');
+    assert.equal(vscodeEngineVersion, '^1.146.0', 'engines.vscode must keep the supported 1.146 runtime floor');
   });
 
   test('constructs and runs Mocha through the compiled CommonJS default import', async () => {
@@ -601,7 +601,7 @@ suite('Dependency security baselines', () => {
       {
         label: 'installed @types/vscode',
         actual: packageLockJson.packages?.['node_modules/@types/vscode']?.version,
-        expected: '1.140.0',
+        expected: '1.146.0',
         message: 'must stay aligned with the supported runtime floor'
       },
       {
