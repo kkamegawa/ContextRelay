@@ -14,7 +14,13 @@ interface PackageJson {
 }
 
 interface PackageLockJson {
-  packages?: Record<string, { deprecated?: string; hasInstallScript?: boolean; version?: string }>;
+  packages?: Record<string, {
+    deprecated?: string;
+    devDependencies?: Record<string, string>;
+    hasInstallScript?: boolean;
+    optionalDependencies?: Record<string, string>;
+    version?: string;
+  }>;
 }
 
 function readRepoJson<T>(fileName: string): T {
@@ -200,6 +206,26 @@ suite('Dependency security baselines', () => {
     );
   });
 
+  test('locks matching TypeScript native platform packages', () => {
+    const packageJson = readRepoJson<PackageJson>('package.json');
+    const packages = readRepoJson<PackageLockJson>('package-lock.json').packages ?? {};
+    const native = packages['node_modules/@typescript/native'];
+
+    assert.equal(
+      packages['']?.devDependencies?.['@typescript/native'],
+      packageJson.devDependencies?.['@typescript/native'],
+      'the lockfile must match the TypeScript native alias declaration'
+    );
+    assert.ok(native?.version, 'the TypeScript native compiler must be locked');
+    const platforms = Object.entries(native.optionalDependencies ?? {})
+      .filter(([name]) => name.startsWith('@typescript/typescript-'));
+    assert.ok(platforms.length > 0, 'the native compiler must declare platform packages');
+    for (const [name, version] of platforms) {
+      assert.equal(version, native.version, `${name} must match the native compiler version`);
+      assert.equal(packages[`node_modules/${name}`]?.version, version, `${name} must be locked at its required version`);
+    }
+  });
+
   test('pins the consolidated Dependabot package.json baselines', () => {
     const packageJson = readRepoJson<PackageJson>('package.json');
 
@@ -347,14 +373,14 @@ suite('Dependency security baselines', () => {
     );
   });
 
-  test('tracks VS Code runtime floor separately from development typings', () => {
+  test('keeps VS Code development typings within the supported runtime floor', () => {
     const packageJson = readRepoJson<PackageJson>('package.json');
     const vscodeTypesVersion = packageJson.devDependencies?.['@types/vscode'];
     const vscodeEngineVersion = packageJson.engines?.vscode;
 
     assert.ok(vscodeTypesVersion, '@types/vscode must be declared in devDependencies');
     assert.ok(vscodeEngineVersion, 'engines.vscode must be declared');
-    assert.equal(vscodeTypesVersion, '^1.146.0', '@types/vscode must stay on the reviewed 1.146 development baseline');
+    assert.equal(vscodeTypesVersion, '~1.140.0', '@types/vscode must stay within the supported 1.140 API surface');
     assert.equal(vscodeEngineVersion, '^1.140.0', 'engines.vscode must keep the supported 1.140 runtime floor');
   });
 
@@ -575,8 +601,8 @@ suite('Dependency security baselines', () => {
       {
         label: 'installed @types/vscode',
         actual: packageLockJson.packages?.['node_modules/@types/vscode']?.version,
-        expected: '1.146.0',
-        message: 'must stay aligned with the reviewed development baseline'
+        expected: '1.140.0',
+        message: 'must stay aligned with the supported runtime floor'
       },
       {
         label: 'installed @typescript-eslint/eslint-plugin',
