@@ -61,7 +61,7 @@ Summarize #docs/plan.md
 ## 動作要件
 
 - ソースからのローカル開発・検証には Node.js 22.12 以降
-- [Visual Studio Code](https://code.visualstudio.com/) 1.85 以降
+- [Visual Studio Code](https://code.visualstudio.com/) 1.146 以降
 - Microsoft 365 の職場または学校アカウント（Microsoft Entra ID）。個人用 Microsoft アカウントはサポートしません。
 - **Exchange メール、Teams、SharePoint、OneDrive、OneNote、Planner、Microsoft To Do の検索**: 標準の Microsoft 365 ライセンスと、必要な Microsoft Graph 委任アクセス許可
 - **Copilot グラウンディングを使うチャット機能**: テナントへの展開状況と API の提供状況によっては、Microsoft 365 Copilot ライセンスが必要になる場合があります
