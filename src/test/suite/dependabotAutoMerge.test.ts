@@ -87,7 +87,7 @@ function evaluate(options: {
       }
       const dependency = (options.dependencies ?? [patchUpdate]).find(
         ({ dependencyName }) =>
-          url === `https://registry.npmjs.org/${dependencyName?.replace('@', '%40').replace('/', '%2F')}`
+          url === `https://registry.npmjs.org/${encodeURIComponent(dependencyName ?? '')}`
       );
       assert.ok(dependency, `unexpected request: ${url}`);
       return respond(options.registryStatus ?? 200, {
