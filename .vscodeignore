@@ -40,6 +40,9 @@ node_modules/**
 scripts/*spe-mcp*
 scripts/*embedded*
 
+# CI helpers
+scripts/dependabot-auto-merge.cjs
+
 # Local agent package manager metadata
 apm_modules/**
 apm.yml

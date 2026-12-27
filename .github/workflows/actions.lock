@@ -7,6 +7,9 @@ workflows:
         - 'actions/checkout@v6.0.2'
         - 'actions/github-script@v9.0.0'
         - 'actions/setup-node@v6.4.0'
+    '.github/workflows/dependabot-auto-merge.yml':
+        - 'actions/checkout@v6.0.2'
+        - 'dependabot/fetch-metadata@v3.1.0'
     '.github/workflows/push-protection.yml': []
     '.github/workflows/release-vsix.yaml':
         - 'actions/checkout@v6.0.2'
@@ -35,6 +38,11 @@ dependencies:
         commit: 'sha1-043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
         owner_id: 44036562
         repo_id: 192625955
+    'dependabot/fetch-metadata@v3.1.0':
+        ref: 'v3.1.0'
+        commit: 'sha1-25dd0e34f4fe68f24cc83900b1fe3fe149efef98'
+        owner_id: 27347476
+        repo_id: 371068214
     'softprops/action-gh-release@v3.0.0':
         ref: 'v3.0.0'
         commit: 'sha1-b4309332981a82ec1c5618f44dd2e27cc8bfbfda'

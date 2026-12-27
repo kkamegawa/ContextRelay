@@ -1,0 +1,75 @@
+name: Dependabot auto-merge
+
+# Enables auto-merge for patch and minor version updates only. The conditions
+# are in scripts/dependabot-auto-merge.cjs. If any of them cannot be confirmed,
+# the pull request is left for the owner.
+
+on:
+  pull_request:
+    branches:
+      - main
+    types:
+      - opened
+      - reopened
+      - synchronize
+
+permissions: {}
+
+concurrency:
+  group: dependabot-auto-merge-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  auto-merge:
+    name: Enable auto-merge
+    if: ${{ github.event.pull_request.user.login == 'dependabot[bot]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      # Use the script from the base branch, never from the pull request.
+      - name: Check out the base branch
+        uses: actions/checkout@v6.0.2
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+
+      - name: Read the Dependabot metadata
+        id: metadata
+        uses: dependabot/fetch-metadata@v3.1.0
+
+      - name: Check the auto-merge conditions
+        id: conditions
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          BASE_BRANCH: ${{ github.event.pull_request.base.ref }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_COMMIT_COUNT: ${{ github.event.pull_request.commits }}
+          UPDATED_DEPENDENCIES: ${{ steps.metadata.outputs.updated-dependencies-json }}
+          # Must match the job name in ci.yml.
+          REQUIRED_CHECK: Build and test
+          # Must not exceed the shortest cooldown in dependabot.yml.
+          MINIMUM_RELEASE_AGE_DAYS: '5'
+          # @types/vscode has to move together with engines.vscode (ADR 0002).
+          EXCLUDED_DEPENDENCIES: |
+            @types/vscode
+        run: node scripts/dependabot-auto-merge.cjs
+
+      - name: Enable auto-merge
+        if: ${{ steps.conditions.outputs.eligible == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: gh pr merge "${PR_URL}" --auto --squash --match-head-commit "${HEAD_SHA}"
+
+      # Also runs when an earlier step fails, so an outdated decision never stays.
+      # Auto-merge that the owner enabled by hand is left alone.
+      - name: Withdraw auto-merge enabled by this workflow
+        if: ${{ always() && steps.conditions.outputs.eligible != 'true' && github.event.pull_request.auto_merge.enabled_by.login == 'github-actions[bot]' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: gh pr merge "${PR_URL}" --disable-auto
