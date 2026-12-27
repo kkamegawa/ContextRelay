@@ -245,13 +245,13 @@ suite('Dependency security baselines', () => {
       {
         label: '@typescript-eslint/eslint-plugin',
         actual: packageJson.devDependencies?.['@typescript-eslint/eslint-plugin'],
-        expected: '8.75.0',
+        expected: '8.76.0',
         message: 'must stay aligned with the consolidated Dependabot update'
       },
       {
         label: '@typescript-eslint/parser',
         actual: packageJson.devDependencies?.['@typescript-eslint/parser'],
-        expected: '8.75.0',
+        expected: '8.76.0',
         message: 'must stay aligned with the consolidated Dependabot update'
       },
       {
@@ -380,8 +380,8 @@ suite('Dependency security baselines', () => {
 
     assert.ok(vscodeTypesVersion, '@types/vscode must be declared in devDependencies');
     assert.ok(vscodeEngineVersion, 'engines.vscode must be declared');
-    assert.equal(vscodeTypesVersion, '~1.146.0', '@types/vscode must stay within the supported 1.146 API surface');
-    assert.equal(vscodeEngineVersion, '^1.146.0', 'engines.vscode must keep the supported 1.146 runtime floor');
+    assert.equal(vscodeTypesVersion, '~1.150.0', '@types/vscode must stay within the supported 1.150 API surface');
+    assert.equal(vscodeEngineVersion, '^1.150.0', 'engines.vscode must keep the supported 1.150 runtime floor');
   });
 
   test('constructs and runs Mocha through the compiled CommonJS default import', async () => {
@@ -475,6 +475,21 @@ suite('Dependency security baselines', () => {
       compareVersions(installedVersion, '21.0.4') >= 0,
       `installed happy-dom must stay on 21.0.4 or newer (found: ${installedVersion ?? 'missing'})`
     );
+  });
+
+  test('keeps every locked domutils copy at or above the audited 4.1.2 baseline', () => {
+    const lock = readRepoJson<PackageLockJson>('package-lock.json');
+    const copies = Object.entries(lock.packages ?? {}).filter(([location]) =>
+      /(^|\/)node_modules\/domutils$/.test(location)
+    );
+
+    assert.ok(copies.length > 0, 'expected domutils in the dependency tree');
+    for (const [location, { version }] of copies) {
+      assert.ok(
+        version && /^\d+\.\d+\.\d+$/.test(version) && compareVersions(version, '4.1.2') >= 0,
+        `${location} must use a stable domutils release at or above 4.1.2 (found: ${version ?? 'missing'})`
+      );
+    }
   });
 
   test('locks installed Mocha transitive dependencies outside known vulnerable ranges', () => {
@@ -601,19 +616,19 @@ suite('Dependency security baselines', () => {
       {
         label: 'installed @types/vscode',
         actual: packageLockJson.packages?.['node_modules/@types/vscode']?.version,
-        expected: '1.146.0',
+        expected: '1.150.0',
         message: 'must stay aligned with the supported runtime floor'
       },
       {
         label: 'installed @typescript-eslint/eslint-plugin',
         actual: packageLockJson.packages?.['node_modules/@typescript-eslint/eslint-plugin']?.version,
-        expected: '8.75.0',
+        expected: '8.76.0',
         message: 'must stay aligned with the consolidated Dependabot update'
       },
       {
         label: 'installed @typescript-eslint/parser',
         actual: packageLockJson.packages?.['node_modules/@typescript-eslint/parser']?.version,
-        expected: '8.75.0',
+        expected: '8.76.0',
         message: 'must stay aligned with the consolidated Dependabot update'
       },
       {
