@@ -3,6 +3,10 @@
 # Docs: https://gh.io/actions-lockfile
 version: 'v0.0.3'
 workflows:
+    '.github/workflows/ci.yml':
+        - 'actions/checkout@v6.0.2'
+        - 'actions/github-script@v9.0.0'
+        - 'actions/setup-node@v6.4.0'
     '.github/workflows/push-protection.yml': []
     '.github/workflows/release-vsix.yaml':
         - 'actions/checkout@v6.0.2'
