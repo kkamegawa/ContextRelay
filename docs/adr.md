@@ -107,8 +107,8 @@
 - Reason: The approved feature keeps product interaction inside ContextRelay and makes owner-controlled access explicit; dependency updates satisfy the repository's zero-vulnerability build rule.
 - Approval: User approval in this conversation on 2026-10-24; dependency repair is the required build validation prerequisite.
 
-## 2026-12-19 - Align the VS Code runtime floor and development typings at 1.146
+## 2026-12-27 - Align the VS Code runtime floor and development typings at 1.150
 
-- Decision: Require VS Code 1.146 or later and keep `@types/vscode` on the 1.146 API surface. See [ADR 0002](adr/0002-vscode-runtime-floor.md).
+- Decision: Require VS Code 1.150 or later and keep `@types/vscode` on the 1.150 API surface. See [ADR 0002](adr/0002-vscode-runtime-floor.md).
 - Reason: VSCE rejects development typings newer than the declared engine floor. The release package must use a consistent compatibility baseline.
-- Compatibility: VS Code 1.140 through 1.145 are no longer supported.
+- Compatibility: VS Code 1.146 through 1.149 are no longer supported.
