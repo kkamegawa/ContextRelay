@@ -19,6 +19,11 @@ updates:
         update-types:
           - minor
           - patch
+      # The plugin has a peer dependency on the parser, so update them together.
+      typescript-eslint:
+        applies-to: version-updates
+        patterns:
+          - "@typescript-eslint/*"
     open-pull-requests-limit: 10
     labels:
       - dependencies
