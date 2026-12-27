@@ -33,12 +33,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      # Temporary: remove before merging.
-      - name: Probe required status checks with GITHUB_TOKEN
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh api "repos/${GITHUB_REPOSITORY}/rules/branches/main?per_page=100" --jq '[.[] | select(.type == "required_status_checks") | .parameters]'
-
       - name: Check out source
         uses: actions/checkout@v6.0.2
         with:
