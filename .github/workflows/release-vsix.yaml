@@ -3,7 +3,7 @@ name: Release VSIX
 on:
   push:
     tags:
-      - 'v*.*.*'
+      - 'v*'
 
 permissions:
   contents: write
@@ -12,7 +12,8 @@ permissions:
 
 jobs:
   release:
-    name: Build and Release VSIX
+    name: Build VSIX and draft GitHub Release
+    if: ${{ !github.event.deleted }}
     runs-on: ubuntu-latest
 
     steps:
@@ -24,7 +25,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v6.4.0
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
 
       - name: Ensure tag commit is on main branch
@@ -83,7 +84,7 @@ jobs:
           echo "VSIX manifest version is ${MANIFEST_VERSION}."
           echo "vsix_path=${VSIX_PATH}" >> "${GITHUB_OUTPUT}"
 
-      - name: Publish VSIX to GitHub Artifacts
+      - name: Upload VSIX as a workflow artifact
         uses: actions/upload-artifact@v7.0.1
         with:
           name: vsix-${{ github.ref_name }}
@@ -105,7 +106,13 @@ jobs:
               per_page: 100,
             });
 
-            const previousRelease = releases.find((r) => r.tag_name !== currentTag);
+            if (releases.some((release) => release.tag_name === currentTag && !release.draft)) {
+              throw new Error(`Release for tag ${currentTag} is already published. Refusing to modify it.`);
+            }
+
+            const previousRelease = releases.find(
+              (release) => !release.draft && release.tag_name !== currentTag
+            );
 
             let diffSection = 'No previous release found. This appears to be the first release.';
             let issueSection = '- None found';
@@ -163,12 +170,13 @@ jobs:
 
             core.setOutput('body', body);
 
-      - name: Create GitHub Release (standard style with generated notes)
+      - name: Create draft GitHub Release for manual publication
         uses: softprops/action-gh-release@v3.0.0
         with:
           tag_name: ${{ github.ref_name }}
           name: ${{ github.ref_name }}
           draft: true
+          fail_on_unmatched_files: true
           generate_release_notes: true
           body: ${{ steps.release_notes.outputs.body }}
           files: ${{ steps.package.outputs.vsix_path }}
