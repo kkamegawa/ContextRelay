@@ -1,0 +1,155 @@
+name: CI
+
+# "Build and test" is a required status check for main, and the Dependabot
+# auto-merge workflow looks it up by name. Do not rename the job without
+# updating the ruleset and dependabot-auto-merge.yml. Do not add path filters:
+# a required check that never starts blocks the pull request.
+
+on:
+  pull_request:
+    branches:
+      - main
+  schedule:
+    # 05:17 in Japan (UTC+9), every day. Merges made with GITHUB_TOKEN do not
+    # trigger workflows, so this run is what verifies main after an auto-merge.
+    - cron: '17 20 * * *'
+  workflow_dispatch:
+    inputs:
+      simulate-failure:
+        description: Fail the build on purpose to test the main-ci-failed issue
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build-and-test:
+    name: Build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm test
+
+      # Runs the npm audit gate first (prepackage), then the production build.
+      - name: Build extension package
+        run: npm run package
+
+      - name: Simulate a failure
+        if: ${{ inputs.simulate-failure }}
+        run: exit 1
+
+  report-main-status:
+    name: Report main status
+    needs: build-and-test
+    if: ${{ always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Open or close the main-ci-failed issue
+        uses: actions/github-script@v9.0.0
+        env:
+          CI_RESULT: ${{ needs.build-and-test.result }}
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const label = 'main-ci-failed';
+            const result = process.env.CI_RESULT;
+            const runUrl = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
+
+            const labeled = await github.paginate(github.rest.issues.listForRepo, {
+              owner,
+              repo,
+              state: 'open',
+              labels: label,
+              per_page: 100,
+            });
+            const openIssues = labeled.filter((item) => !item.pull_request);
+
+            if (result === 'success') {
+              // Re-running an old run says nothing about the current main.
+              const main = await github.rest.repos.getBranch({ owner, repo, branch: 'main' });
+              if (main.data.commit.sha !== context.sha) {
+                core.info(`${context.sha} is not the head of main. Nothing to close.`);
+                return;
+              }
+              for (const issue of openIssues) {
+                await github.rest.issues.createComment({
+                  owner,
+                  repo,
+                  issue_number: issue.number,
+                  body: `CI on main passed again: ${runUrl}`,
+                });
+                await github.rest.issues.update({
+                  owner,
+                  repo,
+                  issue_number: issue.number,
+                  state: 'closed',
+                  state_reason: 'completed',
+                });
+                core.info(`Closed #${issue.number}.`);
+              }
+              return;
+            }
+
+            // A timeout or a cancellation did not verify main, so it is
+            // reported the same way as a failure.
+            if (openIssues.length > 0) {
+              core.info(`#${openIssues[0].number} is already open.`);
+              return;
+            }
+
+            try {
+              await github.rest.issues.createLabel({
+                owner,
+                repo,
+                name: label,
+                color: 'd73a4a',
+                description: 'The scheduled CI run on main failed',
+              });
+            } catch (error) {
+              // 422 means that the label already exists.
+              if (error.status !== 422) {
+                throw error;
+              }
+            }
+
+            const created = await github.rest.issues.create({
+              owner,
+              repo,
+              title: 'CI failed on main',
+              labels: [label],
+              body: [
+                `The CI run on main ended with \`${result}\` at ${context.sha}.`,
+                '',
+                `Run: ${runUrl}`,
+                '',
+                'This issue is closed automatically when CI on main passes again.',
+              ].join('\n'),
+            });
+            core.info(`Opened #${created.data.number}.`);
