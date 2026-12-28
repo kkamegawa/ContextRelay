@@ -382,7 +382,7 @@
   "dependencies": {
     "jszip": "^3.10.2",
     "marked": "^18.4.4",
-    "sanitize-html": "^2.18.2"
+    "sanitize-html": "^2.19.0"
   },
   "allowScripts": {
     "esbuild@0.28.2": true
