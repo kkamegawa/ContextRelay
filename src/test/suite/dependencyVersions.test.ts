@@ -226,52 +226,10 @@ suite('Dependency security baselines', () => {
     }
   });
 
-  test('pins the consolidated Dependabot package.json baselines', () => {
+  test('pins the package.json override baselines', () => {
     const packageJson = readRepoJson<PackageJson>('package.json');
 
     const expectedBaselines = [
-      {
-        label: 'sanitize-html',
-        actual: packageJson.dependencies?.['sanitize-html'],
-        expected: '^2.18.2',
-        message: 'must stay aligned with the consolidated Dependabot update'
-      },
-      {
-        label: 'mocha',
-        actual: packageJson.devDependencies?.mocha,
-        expected: '12.0.3',
-        message: 'must stay aligned with the consolidated Dependabot update'
-      },
-      {
-        label: '@typescript-eslint/eslint-plugin',
-        actual: packageJson.devDependencies?.['@typescript-eslint/eslint-plugin'],
-        expected: '8.76.0',
-        message: 'must stay aligned with the consolidated Dependabot update'
-      },
-      {
-        label: '@typescript-eslint/parser',
-        actual: packageJson.devDependencies?.['@typescript-eslint/parser'],
-        expected: '8.76.0',
-        message: 'must stay aligned with the consolidated Dependabot update'
-      },
-      {
-        label: 'esbuild',
-        actual: packageJson.devDependencies?.esbuild,
-        expected: '^0.28.2',
-        message: 'must stay aligned with the audited security baseline'
-      },
-      {
-        label: 'webpack',
-        actual: packageJson.devDependencies?.webpack,
-        expected: '^5.113.0',
-        message: 'must stay aligned with the consolidated Dependabot update'
-      },
-      {
-        label: 'ts-loader',
-        actual: packageJson.devDependencies?.['ts-loader'],
-        expected: '^9.6.2',
-        message: 'must stay aligned with the consolidated Dependabot update'
-      },
       {
         label: 'serialize-javascript override',
         actual: packageJson.overrides?.['serialize-javascript'],
@@ -597,57 +555,15 @@ suite('Dependency security baselines', () => {
     );
   });
 
-  test('locks the consolidated Dependabot package versions in package-lock.json', () => {
+  test('locks the runtime floor typings and override versions in package-lock.json', () => {
     const packageLockJson = readRepoJson<PackageLockJson>('package-lock.json');
 
     const expectedLockfileVersions = [
-      {
-        label: 'installed sanitize-html',
-        actual: packageLockJson.packages?.['node_modules/sanitize-html']?.version,
-        expected: '2.18.2',
-        message: 'must stay aligned with the consolidated Dependabot update'
-      },
-      {
-        label: 'installed mocha',
-        actual: packageLockJson.packages?.['node_modules/mocha']?.version,
-        expected: '12.0.3',
-        message: 'must stay aligned with the consolidated Dependabot update'
-      },
       {
         label: 'installed @types/vscode',
         actual: packageLockJson.packages?.['node_modules/@types/vscode']?.version,
         expected: '1.150.0',
         message: 'must stay aligned with the supported runtime floor'
-      },
-      {
-        label: 'installed @typescript-eslint/eslint-plugin',
-        actual: packageLockJson.packages?.['node_modules/@typescript-eslint/eslint-plugin']?.version,
-        expected: '8.76.0',
-        message: 'must stay aligned with the consolidated Dependabot update'
-      },
-      {
-        label: 'installed @typescript-eslint/parser',
-        actual: packageLockJson.packages?.['node_modules/@typescript-eslint/parser']?.version,
-        expected: '8.76.0',
-        message: 'must stay aligned with the consolidated Dependabot update'
-      },
-      {
-        label: 'installed esbuild',
-        actual: packageLockJson.packages?.['node_modules/esbuild']?.version,
-        expected: '0.28.2',
-        message: 'must stay aligned with the audited security baseline'
-      },
-      {
-        label: 'installed webpack',
-        actual: packageLockJson.packages?.['node_modules/webpack']?.version,
-        expected: '5.113.0',
-        message: 'must stay aligned with the consolidated Dependabot update'
-      },
-      {
-        label: 'installed ts-loader',
-        actual: packageLockJson.packages?.['node_modules/ts-loader']?.version,
-        expected: '9.6.2',
-        message: 'must stay aligned with the consolidated Dependabot update'
       },
       {
         label: 'installed serialize-javascript',
@@ -730,16 +646,24 @@ suite('Dependency security baselines', () => {
   test('keeps updated direct dependencies aligned with their declared versions', () => {
     const packageJson = readRepoJson<PackageJson>('package.json');
     const packageLockJson = readRepoJson<PackageLockJson>('package-lock.json');
+    // Minimums, not exact versions, so that Dependabot updates can pass CI.
     const minimumVersions: Record<string, string> = {
       marked: '18.2.1',
+      'sanitize-html': '2.18.2',
       '@types/node': '26.6.11',
+      '@typescript-eslint/eslint-plugin': '8.76.0',
+      '@typescript-eslint/parser': '8.76.0',
       concurrently: '10.0.7',
+      esbuild: '0.28.2',
       eslint: '10.15.0',
+      mocha: '12.0.3',
+      'ts-loader': '9.6.2',
+      webpack: '5.113.0',
       'webpack-cli': '7.3.1'
     };
 
     for (const [name, minimum] of Object.entries(minimumVersions)) {
-      const declared = name === 'marked' ? packageJson.dependencies?.[name] : packageJson.devDependencies?.[name];
+      const declared = packageJson.dependencies?.[name] ?? packageJson.devDependencies?.[name];
       const installed = packageLockJson.packages?.[`node_modules/${name}`]?.version;
       assert.match(declared ?? '', /^[~^]?\d+\.\d+\.\d+$/, `${name} must declare a version`);
       assert.equal(installed, declared?.replace(/^[~^]/, ''), `${name} must match its declared version`);
