@@ -239,13 +239,13 @@ suite('Dependency security baselines', () => {
       {
         label: 'glob override',
         actual: packageJson.overrides?.glob,
-        expected: '14.0.6',
+        expected: '15.0.14',
         message: 'must stay on the audited non-vulnerable release'
       },
       {
         label: 'minimatch override',
         actual: packageJson.overrides?.minimatch,
-        expected: '11.0.10',
+        expected: '11.0.33',
         message: 'must stay on the audited non-vulnerable release'
       },
       {
@@ -257,7 +257,7 @@ suite('Dependency security baselines', () => {
       {
         label: 'ws override',
         actual: packageJson.overrides?.ws,
-        expected: '8.23.0',
+        expected: '8.23.4',
         message: 'must stay on the audited non-vulnerable release'
       },
       {
@@ -576,13 +576,13 @@ suite('Dependency security baselines', () => {
         actual:
           packageLockJson.packages?.['node_modules/mocha/node_modules/glob']?.version ??
           packageLockJson.packages?.['node_modules/glob']?.version,
-        expected: '14.0.6',
+        expected: '15.0.14',
         message: 'must stay on the audited non-vulnerable release'
       },
       {
         label: 'installed minimatch',
         actual: packageLockJson.packages?.['node_modules/minimatch']?.version,
-        expected: '11.0.10',
+        expected: '11.0.33',
         message: 'must stay on the audited non-vulnerable release'
       },
       {
